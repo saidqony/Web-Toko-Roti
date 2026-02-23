@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R roti - Roti Italia Premium & Terjangkau</title>
+    
+    <!-- Google Fonts: Playfair Display (Serif) & Lato (Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Konfigurasi Tailwind Kustom untuk Tema "R roti" -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'r-cream': '#FDFBF7',
+                        'r-terracotta': '#C84C35',
+                        'r-terracotta-dark': '#A03A28',
+                        'r-olive': '#6B705C',
+                        'r-dark': '#2B2B2B'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Animasi Transisi Halus */
+        html { scroll-behavior: smooth; }
+        .cart-slide-in { transform: translateX(0%); }
+        .cart-slide-out { transform: translateX(100%); }
+    </style>
+</head>
+<body class="bg-r-cream text-r-dark font-sans antialiased">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-r-cream/90 backdrop-blur-md border-b border-gray-200" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <span class="font-serif italic font-bold text-3xl text-r-terracotta">R<span class="text-r-dark text-xl ml-1 not-italic">roti</span></span>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#beranda" class="text-gray-700 hover:text-r-terracotta transition font-medium">Beranda</a>
+                    <a href="#produk" class="text-gray-700 hover:text-r-terracotta transition font-medium">Katalog Roti</a>
+                    <a href="#cerita" class="text-gray-700 hover:text-r-terracotta transition font-medium">Cerita Kami</a>
+                </div>
+                
+                <!-- Ikon Keranjang -->
+                <div class="flex items-center">
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-700 hover:text-r-terracotta transition">
+                        <i class="ph ph-shopping-bag text-2xl"></i>
+                        <span id="cart-badge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-r-terracotta rounded-full hidden">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sisi Keranjang (Cart Drawer) -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity" onclick="toggleCart()"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full md:w-[400px] bg-white z-[70] shadow-2xl cart-slide-out transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b flex justify-between items-center bg-r-cream">
+            <h2 class="font-serif text-2xl font-bold">Keranjang Belanja</h2>
+            <button onclick="toggleCart()" class="text-gray-500 hover:text-r-terracotta text-2xl">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- Item keranjang akan dirender di sini oleh JavaScript -->
+            <div class="text-center text-gray-400 mt-10" id="empty-cart-msg">
+                <i class="ph ph-basket text-5xl mb-3"></i>
+                <p>Keranjang Anda masih kosong.</p>
+            </div>
+        </div>
+        
+        <div class="p-5 border-t bg-gray-50">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-bold text-lg">Total Pembayaran</span>
+                <span id="cart-total" class="font-bold text-xl text-r-terracotta">Rp 0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-r-dark hover:bg-black text-white font-bold py-3 px-4 rounded-lg transition shadow-lg flex justify-center items-center gap-2">
+                Lanjut ke Pembayaran <i class="ph ph-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative pt-20 pb-16 md:pt-32 md:pb-24 flex items-center min-h-[85vh]">
+        <!-- Background Image dengan Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Suasana Dapur Roti" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-black/30"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="max-w-2xl text-white">
+                <span class="inline-block py-1 px-3 rounded-full bg-r-terracotta/90 text-sm font-semibold tracking-wider mb-4 border border-white/20">
+                    Otentik & Freshly Baked
+                </span>
+                <h1 class="text-4xl md:text-6xl font-serif font-bold leading-tight mb-6">
+                    Cita Rasa Italia, <br>Harga Simpatik.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-200 mb-8 font-light">
+                    Nikmati kelembutan Focaccia dan renyahnya Ciabatta yang dibuat dengan bahan premium dan teknik artisanal. Roti mewah untuk meja makan Anda setiap hari.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#produk" class="bg-r-terracotta hover:bg-r-terracotta-dark text-white px-8 py-3 rounded-full font-bold transition text-center shadow-lg">
+                        Pesan Sekarang
+                    </a>
+                    <a href="#cerita" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/50 text-white px-8 py-3 rounded-full font-bold transition text-center">
+                        Kenali R roti
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- USP (Unique Selling Proposition) Section -->
+    <section class="py-12 bg-white border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="p-4">
+                    <div class="w-16 h-16 mx-auto bg-r-cream rounded-full flex items-center justify-center text-r-olive mb-4">
+                        <i class="ph ph-plant text-3xl"></i>
+                    </div>
+                    <h3 class="font-serif font-bold text-xl mb-2">Bahan Premium</h3>
+                    <p class="text-gray-600">Tepung gandum pilihan dan minyak zaitun murni tanpa pengawet buatan.</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-16 h-16 mx-auto bg-r-cream rounded-full flex items-center justify-center text-r-terracotta mb-4">
+                        <i class="ph ph-fire text-3xl"></i>
+                    </div>
+                    <h3 class="font-serif font-bold text-xl mb-2">Fresh Dipanggang</h3>
+                    <p class="text-gray-600">Dibuat dan dipanggang setiap pagi. Dikirim segar langsung ke depan pintu Anda.</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-16 h-16 mx-auto bg-r-cream rounded-full flex items-center justify-center text-r-dark mb-4">
+                        <i class="ph ph-wallet text-3xl"></i>
+                    </div>
+                    <h3 class="font-serif font-bold text-xl mb-2">Harga Terjangkau</h3>
+                    <p class="text-gray-600">Menjembatani kualitas premium restoran dengan harga bersahabat untuk harian.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Katalog Produk Section -->
+    <section id="produk" class="py-20 bg-r-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4 text-r-dark">Katalog Artisan Kami</h2>
+                <div class="w-24 h-1 bg-r-terracotta mx-auto mb-6"></div>
+                <p class="text-gray-600 max-w-2xl mx-auto">Dari tekstur kenyal hingga lapisan kerak yang renyah. Temukan roti favorit Anda untuk sarapan, pendamping sup, atau camilan santai.</p>
+            </div>
+
+            <!-- Grid Produk -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="product-container">
+                <!-- Produk akan dirender oleh JavaScript di bawah -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Story Section -->
+    <section id="cerita" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="w-full md:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Roti Ciabatta Baru Matang" class="rounded-2xl shadow-xl w-full object-cover h-[500px]">
+                </div>
+                <div class="w-full md:w-1/2 space-y-6">
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold text-r-dark">Cerita <span class="italic text-r-terracotta">R roti</span></h2>
+                    <p class="text-gray-600 leading-relaxed text-lg">
+                        Berawal dari kecintaan kami pada budaya kuliner Italia dimana roti bukan sekadar pengganjal perut, melainkan medium penyatu keluarga di meja makan.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Sayangnya, menemukan roti Italia yang benar-benar otentik di kota ini seringkali berarti harus membayar harga restoran bintang lima. **R roti** lahir untuk memecah batasan tersebut. Kami melakukan fermentasi lambat (slow-proofing), menggunakan *olive oil* berkualitas, dan teknik pemanggangan tradisional, lalu mengemasnya dengan sistem pemesanan online yang efisien.
+                    </p>
+                    <p class="text-gray-600 font-bold">Hasilnya? Roti premium yang bisa Anda nikmati setiap hari tanpa ragu.</p>
+                    
+                    <div class="pt-4 flex gap-4">
+                        <div class="text-center">
+                            <span class="block text-3xl font-serif text-r-terracotta font-bold">12+</span>
+                            <span class="text-sm text-gray-500">Varian Resep</span>
+                        </div>
+                        <div class="text-center border-l border-gray-300 pl-4">
+                            <span class="block text-3xl font-serif text-r-terracotta font-bold">100%</span>
+                            <span class="text-sm text-gray-500">Tanpa Pengawet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-r-dark text-white pt-16 pb-8 border-t-4 border-r-terracotta">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <span class="font-serif italic font-bold text-4xl text-white mb-4 block">R<span class="text-r-terracotta text-2xl ml-1 not-italic">roti</span></span>
+                    <p class="text-gray-400 max-w-sm mb-6">
+                        Menghadirkan kehangatan tradisi *baking* Italia langsung ke meja makan Anda. Premium, sehat, dan terjangkau.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-r-terracotta transition">
+                            <i class="ph ph-instagram-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-r-terracotta transition">
+                            <i class="ph ph-whatsapp-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-r-terracotta transition">
+                            <i class="ph ph-tiktok-logo text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4 font-serif">Tautan Cepat</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#beranda" class="hover:text-white transition">Beranda</a></li>
+                        <li><a href="#produk" class="hover:text-white transition">Katalog Roti</a></li>
+                        <li><a href="#cerita" class="hover:text-white transition">Tentang Kami</a></li>
+                        <li><a href="#" class="hover:text-white transition">Syarat & Ketentuan Pengiriman</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4 font-serif">Hubungi Kami</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start gap-3">
+                            <i class="ph ph-map-pin mt-1 text-r-terracotta"></i>
+                            <span>Dapur Pusat R Roti<br>Jl. Sudirman No. 45, Jakarta</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="ph ph-phone text-r-terracotta"></i>
+                            <span>+62 812 3456 7890</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="ph ph-envelope-simple text-r-terracotta"></i>
+                            <span>halo@rroti.id</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
+                <p>&copy; 2026 R roti Indonesia. Hak cipta dilindungi.</p>
+                <div class="flex gap-2 mt-4 md:mt-0">
+                    <i class="ph ph-credit-card text-2xl"></i>
+                    <i class="ph ph-wallet text-2xl"></i>
+                    <i class="ph ph-bank text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logika Aplikasi -->
+    <script>
+        // Data Produk
+        const products = [
+            {
+                id: 1,
+                name: "Focaccia Classic Olive",
+                description: "Roti pipih Italia autentik bertabur minyak zaitun extra virgin, garam laut, dan daun rosemary segar.",
+                price: 35000,
+                image: "https://images.unsplash.com/photo-1589378453472-fb5165d70f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                badge: "Best Seller"
+            },
+            {
+                id: 2,
+                name: "Rustic Ciabatta Loaf",
+                description: "Roti khas dengan kulit renyah dan rongga besar di dalam. Sangat cocok untuk dibuat panini atau sandwich.",
+                price: 28000,
+                image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                badge: "Ready Stock"
+            },
+            {
+                id: 3,
+                name: "Artisan Sourdough",
+                description: "Difermentasi lambat selama 48 jam. Memiliki profil rasa asam yang seimbang dan tekstur kenyal sempurna.",
+                price: 45000,
+                image: "https://images.unsplash.com/photo-1585478259715-876aa5ee89d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                badge: "Pre-Order"
+            },
+            {
+                id: 4,
+                name: "Sweet Panettone Mini",
+                description: "Roti manis khas Milan yang lembut seperti awan, berisi kismis dan potongan manisan kulit jeruk asli.",
+                price: 55000,
+                image: "https://images.unsplash.com/photo-1607314594615-2856f671dc1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                badge: "Seasonal"
+            }
+        ];
+
+        // State Keranjang
+        let cart = [];
+
+        // Format Mata Uang Rupiah
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        // Render Produk ke Layar
+        const renderProducts = () => {
+            const container = document.getElementById('product-container');
+            container.innerHTML = '';
+
+            products.forEach(product => {
+                const badgeHtml = product.badge ? `<span class="absolute top-4 left-4 bg-r-dark text-white text-xs font-bold px-3 py-1 rounded-full shadow-md z-10">${product.badge}</span>` : '';
+                
+                const card = `
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col h-full border border-gray-100">
+                        <div class="relative h-56 overflow-hidden">
+                            ${badgeHtml}
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-5 flex flex-col flex-grow">
+                            <h3 class="font-serif font-bold text-xl mb-2 text-r-dark">${product.name}</h3>
+                            <p class="text-gray-500 text-sm mb-4 flex-grow line-clamp-3">${product.description}</p>
+                            <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+                                <span class="font-bold text-r-terracotta text-lg">${formatRupiah(product.price)}</span>
+                                <button onclick="addToCart(${product.id})" class="w-10 h-10 rounded-full bg-r-cream text-r-dark hover:bg-r-terracotta hover:text-white flex items-center justify-center transition shadow-sm">
+                                    <i class="ph ph-plus text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        };
+
+        // Fungsi Tambah ke Keranjang
+        const addToCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartUI();
+            
+            // Efek visual sementara
+            toggleCart(); // Otomatis buka keranjang saat ditambah
+        };
+
+        // Fungsi Kurangi/Hapus Item
+        const changeQty = (productId, delta) => {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex > -1) {
+                cart[itemIndex].qty += delta;
+                if (cart[itemIndex].qty <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+            }
+            updateCartUI();
+        };
+
+        // Update Tampilan Keranjang
+        const updateCartUI = () => {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalEl = document.getElementById('cart-total');
+            const cartBadge = document.getElementById('cart-badge');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+
+            // Hitung total harga & qty
+            let totalPrice = 0;
+            let totalQty = 0;
+            cart.forEach(item => {
+                totalPrice += item.price * item.qty;
+                totalQty += item.qty;
+            });
+
+            // Update Badge
+            if (totalQty > 0) {
+                cartBadge.textContent = totalQty;
+                cartBadge.classList.remove('hidden');
+                emptyMsg.classList.add('hidden');
+            } else {
+                cartBadge.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+            }
+
+            // Update Text Total
+            cartTotalEl.textContent = formatRupiah(totalPrice);
+
+            // Render Items
+            cartItemsContainer.innerHTML = '';
+            if(totalQty === 0) {
+                cartItemsContainer.appendChild(emptyMsg);
+            } else {
+                cart.forEach(item => {
+                    const itemHtml = `
+                        <div class="flex gap-4 items-center bg-white p-3 rounded-xl border shadow-sm">
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm text-r-dark line-clamp-1">${item.name}</h4>
+                                <div class="text-r-terracotta font-semibold text-sm">${formatRupiah(item.price)}</div>
+                            </div>
+                            <div class="flex items-center gap-2 bg-r-cream rounded-lg p-1">
+                                <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 flex items-center justify-center bg-white rounded shadow-sm text-gray-600 hover:text-r-terracotta"><i class="ph ph-minus"></i></button>
+                                <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+                                <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 flex items-center justify-center bg-white rounded shadow-sm text-gray-600 hover:text-r-terracotta"><i class="ph ph-plus"></i></button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.innerHTML += itemHtml;
+                });
+            }
+        };
+
+        // Buka/Tutup Keranjang
+        const toggleCart = () => {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (drawer.classList.contains('cart-slide-out')) {
+                // Buka
+                drawer.classList.remove('cart-slide-out');
+                drawer.classList.add('cart-slide-in');
+                overlay.classList.remove('hidden');
+                setTimeout(() => { overlay.classList.add('opacity-100'); }, 10);
+            } else {
+                // Tutup
+                drawer.classList.remove('cart-slide-in');
+                drawer.classList.add('cart-slide-out');
+                overlay.classList.remove('opacity-100');
+                setTimeout(() => { overlay.classList.add('hidden'); }, 300);
+            }
+        };
+
+        // Checkout Simulasi
+        const checkout = () => {
+            if (cart.length === 0) {
+                alert("Keranjang belanja Anda masih kosong. Silakan pilih roti favorit Anda terlebih dahulu!");
+                return;
+            }
+            
+            // Format Pesan WhatsApp
+            let text = "Halo *R roti*, saya ingin memesan:\n\n";
+            cart.forEach(item => {
+                text += `- ${item.name} (${item.qty}x)\n`;
+            });
+            text += `\n*Total: ${document.getElementById('cart-total').textContent}*`;
+            text += "\n\nMohon informasi ongkos kirim dan metode pembayaran. Terima kasih!";
+            
+            // Encoding URL
+            const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(text)}`;
+            
+            // Redirect ke WA atau tampilkan pesan (karena ini mockup, kita buat custom modal alert atau redirect)
+            // Di sini saya buatkan tampilan mockup UI Alert:
+            
+            cart = []; // Kosongkan keranjang setelah checkout
+            updateCartUI();
+            toggleCart();
+            
+            const message = document.createElement('div');
+            message.className = 'fixed top-24 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 font-bold transition-opacity duration-500';
+            message.innerHTML = `<i class="ph ph-check-circle text-2xl"></i> Pesanan sedang diproses! Mengarahkan ke WhatsApp...`;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 500);
+                window.open(waUrl, '_blank');
+            }, 2000);
+        };
+
+        // Efek shadow pada Navbar saat di-scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 10) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        // Inisialisasi awal
+        window.onload = () => {
+            renderProducts();
+        };
+    </script>
+</body>
+</html>
